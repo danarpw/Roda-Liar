@@ -1,0 +1,8 @@
+{
+  "name": "Agung Motor — Roda Rental",
+  "description": "Sistem Informasi Penyewaan Motor Berbasis Web (Agung Motor / Roda Rental) dengan katalog pelanggan, verifikasi Admin dan Petugas, akses keuangan, dan kalkulator denda otomatis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

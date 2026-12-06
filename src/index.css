@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #F4F4F2;
+  --color-on-canvas: #181818;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #181818;
+  --color-surface-muted: #E9E9E6;
+  --color-on-surface-muted: #181818;
+  --color-primary: #181818;
+  --color-on-primary: #FFFFFF;
+  --color-ink-soft: #555555;
+  --color-muted: #6E6E6B;
+  --color-line: #E1E1DE;
+  --color-accent: #D9D9D4;
+  --color-on-accent: #181818;
+
+  --color-success: #26734D;
+  --color-on-success: #FFFFFF;
+  --color-success-surface: #EBF5F0;
+  --color-on-success-surface: #1B5237;
+
+  --color-warning: #9A6A16;
+  --color-on-warning: #FFFFFF;
+  --color-warning-surface: #FDF6E7;
+  --color-on-warning-surface: #7A520E;
+
+  --color-danger: #A63B3B;
+  --color-on-danger: #FFFFFF;
+  --color-danger-surface: #FBECEC;
+  --color-on-danger-surface: #822A2A;
+
+  --font-display: "Manrope", sans-serif;
+  --font-headline: "Manrope", sans-serif;
+  --font-title: "Manrope", sans-serif;
+  --font-body: "Manrope", sans-serif;
+  --font-label: "Manrope", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: "Manrope", sans-serif;
+    background-color: #F4F4F2;
+    color: #181818;
+    scroll-behavior: smooth;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: #181818;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.headline-balance {
+  text-wrap: balance;
+}

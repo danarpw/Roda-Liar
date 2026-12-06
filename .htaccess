@@ -1,0 +1,24 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Ensure trailing slash when accessed via subdirectory (e.g. /RodaLiar -> /RodaLiar/)
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteRule ^$ %{REQUEST_URI}/ [R=301,L]
+
+  # Do not rewrite requests already under dist/
+  RewriteRule ^dist/ - [L]
+
+  # Serve compiled Vite assets and public assets from dist/
+  RewriteRule ^assets/(.*)$ dist/assets/$1 [L]
+
+  # Serve copied src/assets from dist/src/assets/
+  RewriteRule ^src/assets/(.*)$ dist/src/assets/$1 [L]
+
+  # Serve dist/index.html for root or index.html
+  RewriteRule ^(?:index\.html)?$ dist/index.html [L]
+
+  # Fallback for any non-existent file/directory (SPA routing)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . dist/index.html [L]
+</IfModule>

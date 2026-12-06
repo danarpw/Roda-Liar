@@ -1,0 +1,1289 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<title>Sistem Informasi Penyewaan Motor Berbasis Web &#8212;&nbsp;Spesifikasi Replikasi Prototipe (Agung Motor / Roda Rental)</title>
+<style type="text/css">
+    li { list-style: none;  margin: 0; }
+    p { margin: 0; }
+
+    span.l { color: red; font-weight: bold; }
+
+    a.mapnode:link {text-decoration: none; color: black; }
+    a.mapnode:visited {text-decoration: none; color: black; }
+    a.mapnode:active {text-decoration: none; color: black; }
+    a.mapnode:hover {text-decoration: none; color: black; background: #eeeee0; }
+
+</style>
+<!-- ^ Position is not set to relative / absolute here because of Mozilla -->
+</head>
+<body>
+<p>Sistem Informasi Penyewaan Motor Berbasis Web &#8212;&nbsp;Spesifikasi Replikasi Prototipe (Agung Motor / Roda Rental)
+<ul><li><span style="color: #00695c;">CARA PAKAI FILE INI</span>
+<ul><li><p>1. Kirim ZIP stitch_adpl_openg_os + file .mm ini + foto asli (Part 2) ke AI pembangun
+<p>2. Mulai sesi dengan MASTER PROMPT UTAMA, lalu tempel MASTER PROMPT tiap part secara berurutan (Note pada node merah)
+<p>3. Master prompt juga ada di berkas master_prompts.md untuk salin-tempel
+<p>4. Mode: prototipe simulasi, hasil sama persis; HTML sumber menang bila ada selisih
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;UTAMA (taruh di awal setiap sesi) &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+<li>PART 0 &#8212;&nbsp;Ringkasan Proyek &amp; Aturan Bisnis
+<ul><li>Identitas
+<ul><li><p>Judul: Sistem Informasi Penyewaan Motor Berbasis Web
+<p>Merek yang tampil di header semua layar: AGUNG MOTOR (ikon two_wheeler + teks 'AGUNG MOTOR' + sublabel peran/&#8216;Penyewaan Motor&#8217;)
+<p>Nama design system: Roda Rental &#8212;&nbsp;Monochrome Editorial; &lt;title&gt; halaman pelanggan mobile memakai '&#8212; Roda Rental', halaman internal memakai '&#8212; Agung Motor' (dipertahankan apa adanya)
+<p>Kode pemesanan: RR-xxxxxxx (contoh RR-8492014); kode pembayaran: PAY-xxxxx (contoh PAY-30192)
+<p>Sifat: prototipe simulasi (tanpa server). Catatan di layar: 'Simulasi login prototype &#8212;&nbsp;autentikasi staf belum terhubung ke server.' dan 'Notifikasi belum terhubung pada prototype.'
+<p>Referensi layar: mobile 390 &#215;&nbsp;844 px; website/desktop maks 1200 px
+</li>
+</ul>
+</li>
+<li>Empat pihak
+<ul><li><p>Pelanggan: tanpa login; lihat katalog, cek tanggal, ajukan pemesanan, pantau 'Pesanan Saya'
+<p>Admin Rental: kelola data motor, verifikasi pemesanan dan pembayaran, lihat riwayat penyewaan (read-only)
+<p>Petugas Rental: catat penyerahan (kondisi awal) dan pengembalian (kondisi akhir + keterlambatan manual); tidak melihat data keuangan/harga
+<p>Pemilik Rental: hanya membaca laporan pendapatan, performa armada, filter laporan; tanpa tombol edit operasional
+</li>
+</ul>
+</li>
+<li>Alur bisnis utama
+<ul><li><p>1. Pelanggan: Beranda/Katalog -&gt; Detail Motor -&gt; Form Pemesanan -&gt; status 'Menunggu Verifikasi' -&gt; Pesanan Saya
+<p>2. Admin: periksa identitas (KTP/SIM C), nomor telepon, total biaya, bukti bayar -&gt; set status pemesanan dan pembayaran: Diverifikasi / Ditolak
+<p>3. Petugas: hanya melihat pemesanan yang sudah Diverifikasi -&gt; Form Penyerahan (tgl, km awal, BBM, kondisi fisik, catatan/kelengkapan)
+<p>4. Petugas: Form Pengembalian (tgl aktual, km akhir, BBM, kondisi, status keterlambatan manual, catatan) dibanding km awal dan batas kembali
+<p>5. Pemilik: laporan pendapatan dari pembayaran terverifikasi + performa armada
+</li>
+</ul>
+</li>
+<li>Status &amp; kosakata
+<ul><li><p>Status pemesanan/pembayaran: Menunggu Verifikasi, Diverifikasi, Ditolak
+<p>Status transaksi (riwayat): Selesai, Berjalan, Diverifikasi, Ditolak
+<p>Status motor: Tersedia, Disewa, Perawatan
+<p>Status tugas petugas: Selesai, Tercatat; status antrean: Siap Serah, Disewa
+<p>Metode pembayaran: Transfer Bank, Tunai di Tempat
+<p>Kategori motor (chip/filter/form): Matic, Manual, Sport &#8212;&nbsp;'Manual' ada sebagai pilihan walau belum ada motor bertipe Manual
+<p>Warna status hanya fungsional dan SELALU disertai label teks: hijau=berhasil/selesai, amber=menunggu, merah=ditolak/peringatan
+</li>
+</ul>
+</li>
+<li>Aturan bisnis wajib
+<ul><li><p>Pesanan belum terkonfirmasi sampai diverifikasi Admin (teks info di form: 'Pemesanan akan diperiksa oleh Admin Rental. Pesanan belum berstatus terkonfirmasi hingga diverifikasi.')
+<p>Keterlambatan dicatat manual oleh petugas; sistem TIDAK menghitung denda otomatis (teks info ada di Form Pengembalian dan daftar pengembalian)
+<p>Riwayat penyewaan admin tidak punya tombol ubah (integritas catatan historis)
+<p>Login internal tanpa tombol daftar mandiri; ada tautan kembali ke katalog untuk pelanggan yang salah masuk
+<p>Pelanggan tidak perlu login untuk melihat katalog atau mengajukan pemesanan
+<p>Dilarang: komunitas, event, rating/ulasan, diskon/promo, statistik karangan, gradient neon/glow, banyak warna aksen
+</li>
+</ul>
+</li>
+<li>Do &amp; Don't desain (dari design system)
+<ul><li>Do: hitam arang #181818 (bukan #000000), putih #FFFFFF, abu hangat #F4F4F2 sebagai dominan
+
+</li>
+<li>Do: sentence case untuk judul/deskripsi/label input; Title Case ringkas untuk tombol utama
+
+</li>
+<li>Do: format Rupiah 'Rp 120.000 / hari' tanpa desimal, tabular-nums untuk harga, kode, tanggal
+
+</li>
+<li>Don't: border tebal atau shadow berat bertumpuk
+
+</li>
+
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 0 &#8212;&nbsp;Ringkasan &amp; Aturan Bisnis &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 1 &#8212;&nbsp;Fondasi Teknis &amp; Design System
+<ul><li>Stack &amp; pemuatan
+<ul><li><p>HTML5 statis per halaman; &lt;script src='https://cdn.tailwindcss.com?plugins=forms,container-queries'&gt;&lt;/script&gt;
+<p>Google Fonts: Manrope wght 400;500;600;700;800 (display=swap) dan Material Symbols Outlined (wght 100..700, FILL 0..1, display=block); preconnect fonts.googleapis.com dan fonts.gstatic.com
+<p>Konfigurasi Tailwind inline: globalThis.tailwind.config = { darkMode:'class', theme:{extend:{...}} } (identik di semua halaman)
+<p>CSS dasar: .material-symbols-outlined { display:inline-block; width:1em; height:1em; line-height:1 !important; box-sizing:content-box; overflow:hidden; white-space:nowrap; direction:ltr; vertical-align:middle }
+<p>Body: class 'bg-canvas text-on-canvas font-body antialiased'
+<p>Latar pola SVG data-URI dipakai pada 19 tempat (placeholder/panel) &#8212;&nbsp;salin persis dari HTML, jangan diganti
+</li>
+</ul>
+</li>
+<li>Token warna (Tailwind extend.colors)
+<ul><li>canvas #F4F4F2 | on-canvas #181818
+
+</li>
+<li>surface #FFFFFF | on-surface #181818
+
+</li>
+<li>surface-muted #E9E9E6 | on-surface-muted #181818
+
+</li>
+<li>primary #181818 | on-primary #FFFFFF
+
+</li>
+<li>ink-soft #555555 | muted #6E6E6B | line #E1E1DE
+
+</li>
+<li>accent #D9D9D4 | on-accent #181818
+
+</li>
+<li>success #26734D | on-success #FFFFFF | success-surface #EBF5F0 | on-success-surface #1B5237
+
+</li>
+<li>warning #9A6A16 | on-warning #FFFFFF | warning-surface #FDF6E7 | on-warning-surface #7A520E
+
+</li>
+<li>danger #A63B3B | on-danger #FFFFFF | danger-surface #FBECEC | on-danger-surface #822A2A
+
+</li>
+
+</ul>
+</li>
+<li>Tipografi (fontFamily display/headline/title/body/label = Manrope, sans-serif)
+<ul><li><p>display-lg 48px/52px, -1.4px, 800 | display-lg-mobile 32px/36px, -1px, 800
+<p>headline-lg 34px/40px, -0.8px, 800 | headline-lg-mobile 28px/32px, -0.6px, 800 | headline-md 24px/30px, -0.5px, 800
+<p>title-lg 20px/26px, -0.3px, 700 | title-md 16px/22px, -0.2px, 700
+<p>body-lg 16px/24px, 0, 400 | body-md 14px/22px, 0, 400
+<p>label-lg 14px/20px, 0, 700 | label-md 12px/16px, 0.2px, 700 | label-sm 11px/14px, 0.6px, 700
+<p>tabular-nums untuk harga, kode pemesanan, tanggal
+</li>
+</ul>
+</li>
+<li>Spasi (extend.spacing) &amp; radius (extend.borderRadius)
+<ul><li>xs 4px | sm 8px | md 12px | lg 16px | xl 24px | 2xl 32px | 3xl 48px | 4xl 64px
+
+</li>
+<li>rounded: sm 8px | md 12px | lg 16px | xl 20px | 2xl 24px | full 9999px
+
+</li>
+<li>Kartu/panel radius 18&#8211;24px; tombol utama 16px atau full; input 12px
+
+</li>
+
+</ul>
+</li>
+<li>Motion
+<ul><li>state-change: 150ms, delay 0, ease-out (hover/aktif)
+
+</li>
+<li>surface-enter: 250ms, delay 0, cubic-bezier(0.2,0,0,1) (modal/sheet muncul)
+
+</li>
+<li>surface-exit: 150ms, delay 0, cubic-bezier(0.3,0,1,1)
+
+</li>
+<li>Hanya animasikan transform, opacity, warna
+
+</li>
+
+</ul>
+</li>
+<li>Elevasi
+<ul><li>Hierarki lewat kontras canvas vs surface + garis 1px #E1E1DE
+
+</li>
+<li>Bayangan sangat minimal rgba(24,24,24,0.08) hanya untuk panel mengambang/modal
+
+</li>
+
+</ul>
+</li>
+<li>Pola komponen (kelas dari HTML)
+<ul><li>Header publik
+<ul><li>sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur-md
+
+</li>
+
+</ul>
+</li>
+<li>Main website
+<ul><li>mx-auto flex max-w-[1200px] flex-col gap-3xl px-2xl py-2xl
+
+</li>
+
+</ul>
+</li>
+<li>Section katalog
+<ul><li>id=katalogSection, flex flex-col gap-xl
+
+</li>
+
+</ul>
+</li>
+<li>Chip kategori/filter
+<ul><li><p>aktif: min-h-[44px] rounded-full bg-primary px-xl py-sm font-label text-label-md text-on-primary transition-colors duration-state-change
+<p>tidak aktif: min-h-[44px] rounded-full border border-line bg-surface px-xl py-sm font-label text-label-md text-on-surface hover:bg-surface-muted
+<p>mobile memakai px-lg
+</li>
+</ul>
+</li>
+<li>Toast
+<ul><li><p>#noticeToast: fixed bottom-xl left-1/2 z-50 hidden -translate-x-1/2 rounded-full bg-primary px-xl py-md font-label text-label-md text-on-primary; tampil 2400ms lalu hidden
+</li>
+</ul>
+</li>
+<li>Badge status (hasil verifikasi)
+<ul><li><p>inline-flex items-center rounded-full bg-success-surface px-md py-xs font-label text-label-sm text-on-success-surface; teks 'Diverifikasi'
+</li>
+</ul>
+</li>
+<li>Tombol ikon 44&#215;44
+<ul><li><p>inline-flex h-[44px] w-[44px] items-center justify-center rounded-full border border-line bg-surface text-on-surface hover:bg-surface-muted
+</li>
+</ul>
+</li>
+<li>Modal admin/petugas
+<ul><li><p>kartu w-full max-w-lg rounded-2xl border border-line bg-surface p-2xl di dalam overlay; toggle kelas hidden/flex; tombol close (ikon 'close')
+</li>
+</ul>
+</li>
+<li>Grid dashboard admin
+<ul><li>grid grid-cols-12 gap-xl (tabel 8 : log 4); grid-cols-2 gap-md untuk pasangan field
+
+</li>
+
+</ul>
+</li>
+<li>Target sentuh minimum 44&#215;44 px; fokus keyboard terlihat jelas; kontras teks &#8805;&nbsp;4,5:1
+
+</li>
+
+</ul>
+</li>
+<li>Komponen design system (sticker sheet tidak ikut ZIP)
+<ul><li>Badge: badge-numeric, badge-dot
+
+</li>
+<li>Button: button-primary, button-icon, button-with-icon
+
+</li>
+<li>Card: card-elevated, card-action, card-interactive, card-interactive-2
+
+</li>
+<li>Input: input-field-text, input-field-icon
+
+</li>
+<li>Typography: display, body, label
+
+</li>
+<li>Folder components/ TIDAK ada di ZIP -&gt; rekonstruksi dari kelas Tailwind yang dipakai di tiap layar
+
+</li>
+
+</ul>
+</li>
+<li>Panduan gaya 5.5 (ringkas)
+<ul><li><p>Tombol utama: latar #181818, teks putih, radius 16px (atau pil 9999px untuk chip/filter cepat); nama tombol ringkas berbasis aksi
+<p>Input: latar putih, border 1px #E1E1DE, radius 12px, label sentence case di atas kolom
+<p>Kartu &amp; panel radius 18&#8211;24px
+<p>Status tidak hanya mengandalkan warna &#8212;&nbsp;selalu ada label teks
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 1 &#8212;&nbsp;Fondasi &amp; Design System &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 2 &#8212;&nbsp;Aset Gambar
+<ul><li>Peringatan sumber
+<ul><li><p>Semua foto adalah tautan lh3.googleusercontent.com/aida/... (hasil Stitch), BUKAN berkas di ZIP; bisa kedaluwarsa dan tidak dapat diakses dari lingkungan Claude
+<p>Tindakan: unduh 6 foto asli dari URL pada HTML (atau ekspor ulang dari Stitch), simpan ke /assets/img/ dengan nama di bawah, lalu ganti src
+<p>Sebelum foto asli tersedia: pakai kotak placeholder abu (#E9E9E6) berukuran sama + alt persis, JANGAN mengganti dengan foto stok lain
+</li>
+</ul>
+</li>
+<li>Daftar 6 gambar (ciri URL = 24 karakter terakhir)
+<ul><li>motor-vario-160.jpg
+<ul><li><p>alt: 'Honda Vario 160' / 'Foto Honda Vario 160' / 'Pratinjau foto motor'
+<p>ciri URL: &#8230;IY6ytbwAD7YTzVnqTwXBXFqQ
+<p>dipakai di 15 file: kartu katalog, detail, form pemesanan, ringkasan, admin Data Motor, tabel admin, dst.
+</li>
+</ul>
+</li>
+<li>motor-nmax.jpg
+<ul><li>alt: 'Yamaha NMAX' / 'Foto Yamaha NMAX'
+
+</li>
+<li>ciri URL: &#8230;vEF6LPwCyd9fKfEkosEd3Mlg
+
+</li>
+<li>dipakai di 7 file
+
+</li>
+
+</ul>
+</li>
+<li>motor-cb150r.jpg
+<ul><li>alt: 'Honda CB150R' / 'Foto Honda CB150R'
+
+</li>
+<li>ciri URL: &#8230;5JwqCntgHVm41121LWJqI5jQ
+
+</li>
+<li>dipakai di 7 file
+
+</li>
+
+</ul>
+</li>
+<li>motor-beat.jpg
+<ul><li>alt: 'Honda Beat' / 'Foto Honda Beat'
+
+</li>
+<li>ciri URL: &#8230;jNA2jewIrhhaC4oMngs-9yls
+
+</li>
+<li>dipakai di 3 file
+
+</li>
+
+</ul>
+</li>
+<li>hero-jalan-kota.jpg
+<ul><li>alt: 'Foto motor monokrom di jalan perkotaan'
+
+</li>
+<li>ciri URL: &#8230;kN_gJm0Goc0K319J_0Xfcb0M
+
+</li>
+<li>hero Beranda/Katalog (website dan mobile)
+
+</li>
+
+</ul>
+</li>
+<li>login-stang-motor.jpg
+<ul><li>alt: 'Detail stang motor monokrom'
+
+</li>
+<li>ciri URL: &#8230;xITdRvsB0PNzi3ytDLTVw22g
+
+</li>
+<li>panel identitas Login Internal (website dan mobile)
+
+</li>
+
+</ul>
+</li>
+
+</ul>
+</li>
+<li>Gaya foto
+<ul><li>Fotografi motor monokrom/hitam-putih, kontras tinggi
+
+</li>
+<li>Gambar pada wireframe hanya kotak X ([ IMG: ... ]) &#8212;&nbsp;bukan aset final
+
+</li>
+
+</ul>
+</li>
+<li>Ikon
+<ul><li><p>Material Symbols Outlined (nama ikon dipakai sebagai teks: two_wheeler, notifications, arrow_outward, arrow_back, search, dashboard, receipt_long, payments, history, logout, verified_user, engineering, analytics, bar_chart, key, assignment_return, fact_check, add, close, home, person, expand_more)
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 2 &#8212;&nbsp;Aset Gambar &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 3 &#8212;&nbsp;Peta Situs &amp; Navigasi
+<ul><li>Catatan penting
+<ul><li><p>Tautan di HTML memakai nama folder/berkas ekspor Stitch asli (mis. ../pesanan-saya-desktop/PesananSayaDesktop.html) yang BERBEDA dari nama folder di ZIP (mis. pesanan_saya_website) -&gt; tautan tidak akan terbuka kalau disalin mentah; petakan ulang
+<p>Beberapa menu internal mengarah ke halaman yang sama (lihat Peta tautan) &#8212;&nbsp;dipertahankan apa adanya
+</li>
+</ul>
+</li>
+<li>Halaman pelanggan (nama asli dari tautan)
+<ul><li><p>beranda-katalog-desktop/BerandaKatalogDesktop.html &nbsp;&lt;= ZIP: beranda_katalog_website
+<p>detail-motor-desktop/DetailMotorDesktop.html &nbsp;&lt;= detail_motor_website
+<p>form-pemesanan-desktop/FormPemesananDesktop.html &nbsp;&lt;= form_pemesanan_website
+<p>pesanan-saya-desktop/PesananSayaDesktop.html &nbsp;&lt;= pesanan_saya_website
+<p>login-internal-desktop/LoginInternalDesktop.html &nbsp;&lt;= login_internal_website
+<p>Mobile: beranda-katalog/BerandaKatalog.html &nbsp;&lt;= beranda_katalog; detail_motor; form_pemesanan; pesanan_saya; login_internal
+</li>
+</ul>
+</li>
+<li>Halaman internal (nama asli dari tautan)
+<ul><li>admin-rental/AdminRental.html &nbsp;&lt;= pov_1_admin_rental (SPA 5 tampilan)
+
+</li>
+<li>form-admin-motor/FormAdminMotor.html &nbsp;&lt;= form_admin_data_motor
+
+</li>
+<li>form-admin-verifikasi/FormAdminVerifikasi.html &nbsp;&lt;= form_admin_verifikasi_pemesanan_pembayaran
+
+</li>
+<li>admin-pembayaran/AdminPembayaran.html &nbsp;&lt;= admin_verifikasi_pembayaran
+
+</li>
+<li>admin-riwayat/AdminRiwayat.html &nbsp;&lt;= admin_riwayat_penyewaan
+
+</li>
+<li>petugas-rental/PetugasRental.html &nbsp;&lt;= pov_2_petugas_rental (SPA 4 tampilan)
+
+</li>
+<li>form-petugas-penyerahan/FormPetugasPenyerahan.html &nbsp;&lt;= form_petugas_penyerahan_motor
+
+</li>
+<li>form-petugas-pengembalian/FormPetugasPengembalian.html &nbsp;&lt;= form_petugas_pengembalian_motor
+
+</li>
+<li>PetugasRiwayatTugas.html &nbsp;&lt;= petugas_riwayat_tugas
+
+</li>
+<li>pemilik-rental/PemilikRental.html &nbsp;&lt;= pov_3_pemilik_rental (SPA 3 tampilan)
+
+</li>
+<li>form-pemilik-laporan/FormPemilikLaporan.html &nbsp;&lt;= form_pemilik_filter_laporan
+
+</li>
+<li>PemilikPerforma.html &nbsp;&lt;= pemilik_performa_armada
+
+</li>
+<li>Setiap halaman internal punya varian _mobile di ZIP
+
+</li>
+
+</ul>
+</li>
+<li>Peta tautan &#8212;&nbsp;pelanggan (website)
+<ul><li><p>Logo &amp; 'Beranda' -&gt; Beranda; 'Motor' -&gt; #katalogSection; 'Pesanan' -&gt; Pesanan Saya; 'Akun' -&gt; Login Internal; 'Login Internal' -&gt; Login Internal
+<p>Tiap kartu: label kategori &amp; 'Lihat Detail' -&gt; Detail Motor; 'Pesan' -&gt; Form Pemesanan (SEMUA 4 kartu menuju halaman yang sama, motor tetap Vario 160)
+<p>Detail: 'Kembali ke Katalog Motor' -&gt; Beranda; 'Ajukan Pemesanan' -&gt; Form Pemesanan
+<p>Form: 'Kembali ke Detail Motor' -&gt; Detail; setelah kirim: 'Lihat Pesanan Saya' -&gt; Pesanan Saya
+<p>Login: 'Kembali ke Beranda' -&gt; Beranda
+</li>
+</ul>
+</li>
+<li>Peta tautan &#8212;&nbsp;Admin
+<ul><li><p>Logo &amp; 'Dashboard' &amp; 'Riwayat Penyewaan' (di halaman form) -&gt; AdminRental.html
+<p>'Data Motor' -&gt; FormAdminMotor.html; 'Pemesanan' dan 'Pembayaran' (di halaman form data motor/verifikasi) -&gt; FormAdminVerifikasi.html
+<p>Di halaman AdminPembayaran: Data Motor -&gt; FormAdminMotor; Pemesanan -&gt; FormAdminVerifikasi; Pembayaran -&gt; AdminPembayaran; Riwayat -&gt; AdminRiwayat
+<p>'Keluar' -&gt; LoginInternalDesktop; ikon panah/&#8216;Batal&#8217; -&gt; AdminRental.html
+<p>Pada AdminRental (SPA) nav memakai switchView, bukan tautan; logo &amp; Keluar adalah tautan
+</li>
+</ul>
+</li>
+<li>Peta tautan &#8212;&nbsp;Petugas
+<ul><li><p>Logo/Dashboard/Riwayat Tugas (di halaman form) -&gt; PetugasRental.html
+<p>Penyerahan Motor -&gt; FormPetugasPenyerahan; Pengembalian Motor -&gt; FormPetugasPengembalian
+<p>Di PetugasRiwayatTugas: tautan lengkap ke Dashboard, Penyerahan, Pengembalian, Riwayat (diri sendiri)
+<p>'Batal' dan ikon panah -&gt; PetugasRental.html; Keluar -&gt; LoginInternalDesktop
+</li>
+</ul>
+</li>
+<li>Peta tautan &#8212;&nbsp;Pemilik
+<ul><li><p>Logo/Dashboard/Performa Armada (di halaman form) -&gt; PemilikRental.html
+<p>Laporan Pendapatan -&gt; FormPemilikLaporan; di PemilikPerforma: Laporan Pendapatan -&gt; FormPemilikLaporan, Performa Armada -&gt; PemilikPerforma
+<p>'Kembali' dan ikon panah -&gt; PemilikRental.html; Keluar -&gt; LoginInternalDesktop
+</li>
+</ul>
+</li>
+<li>Bottom nav mobile
+<ul><li><p>Pelanggan: Beranda (home), Motor (two_wheeler), Pesanan (receipt_long), Akun (person)
+<p>Admin: Dashboard, Motor, Bayar, Riwayat (TIDAK ada tab Pemesanan; verifikasi lewat tombol di kartu dashboard)
+<p>Petugas: Dashboard, Serah (key), Kembali (assignment_return), Riwayat (fact_check)
+<p>Pemilik: Ringkasan (dashboard), Laporan (bar_chart), Performa (two_wheeler)
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 3 &#8212;&nbsp;Peta Situs &amp; Navigasi &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 4 &#8212;&nbsp;Pelanggan: Website/Desktop (5 layar)
+<ul><li>4.1 Beranda &amp; Katalog (WF-18) &#8212;&nbsp;beranda_katalog_website
+<ul><li><p>Header sticky: logo ikon two_wheeler + 'AGUNG MOTOR' + 'Penyewaan Motor'; nav: Beranda, Motor, Pesanan, Akun; tautan 'Login Internal'; tombol ikon notifications -&gt; showNotice()
+<p>Hero split editorial: label 'Katalog Contoh Prototype'; H1 'Perjalanan dimulai dari sini.'; teks 'Pilih motor, tentukan tanggal, dan ajukan penyewaan dengan mudah. Seluruh pengajuan akan diperiksa oleh Admin Rental terlebih dahulu.'
+<p>CTA 'Cari Motor' + ikon arrow_outward -&gt; scroll halus ke #katalogSection; tautan teks 'Jelajahi katalog tanpa login'
+<p>Gambar hero: 'Foto motor monokrom di jalan perkotaan'; keterangan 'AGUNG MOTOR &#8212;&nbsp;Sistem Informasi Penyewaan Motor'
+<p>Bar filter satu baris: input search #searchInput (placeholder 'Cari motor atau tipe motor'); 'Tanggal Mulai' #startDate default 2026-12-05; 'Tanggal Kembali' #endDate default 2026-12-07; tombol 'Cari' -&gt; filterMotors() + scroll ke katalog
+<p>Seksi 'Motor Tersedia' + penghitung #motorCount '4 motor contoh tersedia' (berubah: 'n motor contoh tersedia')
+<p>Chip: Semua, Matic, Manual, Sport -&gt; setCategory(); default aktif 'Semua'
+<p>Kartu motor (4) &#8212;&nbsp;atribut data-name &amp; data-type dipakai filter
+<ul><li><p>Honda Vario 160 | Matic | 160 cc &#183;&nbsp;Automatic | Tersedia | Rp 120.000 / hari | foto motor-vario-160
+<p>Yamaha NMAX | Matic | 155 cc &#183;&nbsp;Automatic | Tersedia | Rp 150.000 / hari | foto motor-nmax
+<p>Honda Beat | Matic | 110 cc &#183;&nbsp;Automatic | Tersedia | Rp 85.000 / hari | foto motor-beat
+<p>Honda CB150R | Sport | 150 cc &#183;&nbsp;Manual | Tersedia | Rp 140.000 / hari | foto motor-cb150r
+<p>Tiap kartu: label kategori (tautan ke Detail), foto, nama, spesifikasi, badge 'Tersedia' (hijau), 'Harga sewa', harga, tombol 'Lihat Detail' + 'Pesan'
+</li>
+</ul><p>Grid katalog 2 kolom (website); empty state #emptyState: 'Motor tidak ditemukan' / 'Coba kata kunci pencarian atau pilih kategori lain.'
+<p>Toast #noticeToast: 'Notifikasi belum terhubung pada prototype.'
+<p>Catatan: chip 'Manual' menghasilkan empty state karena tidak ada motor bertipe Manual (dipertahankan)
+</li>
+</ul>
+</li>
+<li>4.2 Detail Motor (WF-19) &#8212;&nbsp;detail_motor_website
+<ul><li><p>Header publik sama; tautan 'Kembali ke Katalog Motor' (ikon arrow_back)
+<p>Kolom kiri: foto Honda Vario 160 + kartu 'Spesifikasi singkat': Transmisi Automatic, Kapasitas mesin 160 cc, Kapasitas jok 2 orang
+<p>Kolom kanan: label kategori 'Matic'; H1 'Honda Vario 160'; badge 'Tersedia'; deskripsi 'Motor matic 160 cc untuk mobilitas harian dan perjalanan dalam kota dengan posisi berkendara stabil.'
+<p>'Harga sewa / hari' Rp 120.000 / hari
+<p>Kartu 'Cek tanggal sewa': #detailStart, #detailEnd (Tanggal Mulai/Kembali); 'Estimasi sewa (2 hari)' -&gt; #dayCount + #totalEstimate 'Rp 240.000'
+<p>updateEstimate(): selisih hari = max(1, round((akhir &#8722;&nbsp;mulai)/86.400.000)); total = hari &#215;&nbsp;120000; format Intl id-ID IDR tanpa desimal
+<p>Tombol 'Ajukan Pemesanan' -&gt; Form Pemesanan
+</li>
+</ul>
+</li>
+<li>4.3 Form Pemesanan (WF-20) &#8212;&nbsp;form_pemesanan_website
+<ul><li><p>Header fokus-tugas: tautan 'Kembali ke Detail Motor', logo AGUNG MOTOR, TANPA menu utama
+<p>Label 'Pengajuan sewa'; H1 'Form Pemesanan'; seksi 'Data penyewa' (form 2 kolom)
+<p>Field: Nama pelanggan* (text, 'Nama lengkap sesuai identitas'); Nomor telepon* (tel, '08xxxxxxxxxx'); Nomor identitas* (text, 'Nomor KTP atau SIM C'); Tanggal Mulai* (date 2026-12-05); Tanggal Kembali* (date 2026-12-07); Catatan opsional (textarea 3 baris, 'Tambahkan catatan pengambilan atau kebutuhan helm jika ada')
+<p>Kotak info: 'Pemesanan akan diperiksa oleh Admin Rental. Pesanan belum berstatus terkonfirmasi hingga diverifikasi.'
+<p>Tombol submit 'Kirim Pemesanan' -&gt; handleBookingSubmit(e): preventDefault; sembunyikan #bookingForm; tampilkan #confirmBox
+<p>#confirmBox: badge 'Menunggu Verifikasi'; judul 'Pengajuan diterima (demo)'; 'Kode pemesanan contoh: RR-8492014' (tetap, tidak dibuat baru); tombol/tautan 'Lihat Pesanan Saya'
+<p>Kartu persisten kanan 'Ringkasan motor': foto Vario, 'Honda Vario 160', '160 cc &#183;&nbsp;Automatic', 'Harga sewa / hari' Rp 120.000 / hari
+</li>
+</ul>
+</li>
+<li>4.4 Pesanan Saya (WF-21) &#8212;&nbsp;pesanan_saya_website
+<ul><li><p>Header publik; label 'Riwayat penyewaan'; H1 'Pesanan Saya'; teks 'Pantau status pengajuan penyewaan motor. Pesanan baru akan menunggu verifikasi Admin Rental.'
+<p>Dua tombol uji kanan atas: 'Contoh Pesanan' dan 'Empty State' -&gt; toggleOrderView(true/false) (tombol aktif hitam, nonaktif outline)
+<p>#orderList: kartu 'Kode Pemesanan RR-8492014' + badge 'Menunggu Verifikasi'; 'Honda Vario 160'; '05 Des 2026 &#8212;&nbsp;07 Des 2026'; 'Harga sewa / hari Rp 120.000 / hari'; 'Langkah berikutnya: Tunggu pemeriksaan dan konfirmasi dari Admin Rental. Status akan diperbarui setelah verifikasi selesai.'
+<p>#emptyOrders: ikon receipt_long; 'Belum ada pesanan'; 'Pengajuan penyewaan motor yang kamu kirim akan tampil di halaman ini.'; tombol 'Cari Motor'
+</li>
+</ul>
+</li>
+<li>4.5 Login Internal (WF-22) &#8212;&nbsp;login_internal_website
+<ul><li><p>Tanpa header navigasi publik; panel kiri identitas visual (foto 'Detail stang motor monokrom', teks 'Area khusus staf', H1 'Kelola operasional rental dengan teratur.') dan panel kanan form
+<p>Tautan 'Kembali ke Beranda'; H2 'Login Internal'; teks 'Akses ini disediakan khusus bagi staf Agung Motor yang berwenang. Pelanggan tidak perlu masuk untuk melihat katalog atau mengajukan pemesanan.'
+<p>Field: Username (placeholder 'Masukkan username'), Password ('Masukkan password'); tombol 'Masuk'
+<p>handleLogin(e): preventDefault; tampilkan #loginFeedback 'Simulasi login prototype &#8212;&nbsp;autentikasi staf belum terhubung ke server.' (TIDAK berpindah halaman)
+<p>Teks kaki: 'Akses terbatas untuk staf rental.'; tanpa tombol daftar; versi website TANPA dropdown role
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 4 &#8212;&nbsp;Pelanggan Website/Desktop &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 5 &#8212;&nbsp;Pelanggan: Mobile (390 px)
+<ul><li>Pola umum
+<ul><li><p>Lebar acuan 390&#215;844; margin halaman 16px; fluid grid; bottom nav 4 item (Beranda, Motor, Pesanan, Akun)
+<p>Header: logo AGUNG MOTOR + 'Penyewaan Motor', tautan 'Login Internal', ikon notifications (toast sama)
+<p>&lt;title&gt; halaman pelanggan mobile: '&#8230; &#8212;&nbsp;Roda Rental'
+</li>
+</ul>
+</li>
+<li>5.1 Beranda &amp; Katalog (WF-01) &#8212;&nbsp;beranda_katalog
+<ul><li><p>Hero: 'Katalog Contoh Prototype'; H1 'Perjalanan dimulai dari sini.'; 'Pilih motor, tentukan tanggal, dan ajukan penyewaan dengan mudah.'; CTA 'Cari Motor'; chip info 'Proses pemesanan diperiksa oleh Admin Rental'
+<p>Pencarian + Tanggal Mulai/Kembali; chip Semua/Matic/Manual/Sport; judul 'Motor Tersedia', '4 motor contoh tersedia', tautan 'Lihat Semua'
+<p>Kartu 4 motor satu kolom (data sama seperti Part 4.1); empty state sama; filter JS sama; toast notifikasi sama
+</li>
+</ul>
+</li>
+<li>5.2 Detail Motor (WF-02) &#8212;&nbsp;detail_motor
+<ul><li><p>Header 'Detail Motor' + panah kembali; foto, 'Kategori Matic', 'Honda Vario 160', badge Tersedia, deskripsi, harga sewa/hari Rp 120.000 / hari tampil di atas lipatan
+<p>'Spesifikasi singkat' (Transmisi, Kapasitas mesin, Kapasitas jok); 'Cek tanggal sewa' + 'Estimasi sewa (2 hari) Rp 240.000'; tombol 'Ajukan Pemesanan'
+</li>
+</ul>
+</li>
+<li>5.3 Form Pemesanan (WF-03) &#8212;&nbsp;form_pemesanan
+<ul><li><p>Header 'Form Pemesanan'; kartu 'Ringkasan motor' DI ATAS form: 'Honda Vario 160', 'Rp 120.000 / hari &#183;&nbsp;160 cc'
+<p>Seksi 'Data penyewa' dengan field yang sama (KTP/SIM C); kotak info status; tombol 'Kirim Pemesanan' -&gt; kotak 'Menunggu Verifikasi' / 'Pengajuan diterima (demo)' / kode RR-8492014 / 'Lihat Pesanan Saya'
+</li>
+</ul>
+</li>
+<li>5.4 Pesanan Saya (WF-04) &#8212;&nbsp;pesanan_saya
+<ul><li><p>Sama dengan website: tombol uji 'Contoh Pesanan' / 'Empty State'; kartu RR-8492014; empty state 'Belum ada pesanan' + 'Cari Motor'
+</li>
+</ul>
+</li>
+<li>5.5 Login Internal (WF-05) &#8212;&nbsp;login_internal
+<ul><li><p>Tautan 'Kembali ke Beranda'; foto 'Detail stang motor monokrom'; H1 'Login Internal'; teks akses staf
+<p>Field TAMBAHAN dibanding website: dropdown #roleSelect 'Role pengguna' (opsi: Pilih role, Admin Rental, Petugas Rental, Pemilik Rental), lalu Username, Password, tombol 'Masuk'
+<p>Wireframe WF-05: Username &amp; Password dicek ke tabel pengguna; setelah masuk diarahkan ke dashboard sesuai pilihan role; pesan galat di bawah form tanpa menghapus isian username. Di prototipe HTML hanya simulasi (pesan sama seperti website)
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 5 &#8212;&nbsp;Pelanggan Mobile &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 6 &#8212;&nbsp;Admin Rental
+<ul><li>Kerangka desktop (AdminRental.html &#8212;&nbsp;SPA)
+<ul><li><p>Sidebar persisten: logo + 'AGUNG MOTOR' + 'Admin Rental'; 5 tombol nav (class .nav-btn, data-nav): Dashboard (dashboard), Data Motor (two_wheeler), Pemesanan (receipt_long), Pembayaran (payments), Riwayat Penyewaan (history); tautan 'Keluar' (logout)
+<p>Topbar: label 'Panel Operasional &#183;&nbsp;Admin Rental'; judul #pageTitle; badge ikon verified_user 'Admin Rental'; tombol ikon notifications (tanpa handler)
+<p>Nav aktif: 'bg-primary text-on-primary'; tidak aktif: 'text-ink-soft hover:bg-surface-muted hover:text-on-surface'; tinggi min 44px, rounded-lg
+<p>switchView(viewId, title): sembunyikan semua .view-panel, tampilkan #view-&lt;id&gt; (hidden-&gt;flex), set #pageTitle, perbarui gaya .nav-btn
+</li>
+</ul>
+</li>
+<li>6.1 view-dashboard (judul 'Dashboard Admin')
+<ul><li><p>4 KPI: Total motor terdaftar 12 (Unit armada aktif) | Jumlah motor tersedia 8 (Siap untuk disewa) | Pemesanan menunggu verifikasi 3 (Perlu tinjauan Admin) | Pembayaran menunggu verifikasi 2 (Menunggu cek transfer)
+<p>Grid 12 kolom: 'Daftar pemesanan terbaru' (+ tombol 'Lihat semua' -&gt; switchView pemesanan) tabel Kode/Pelanggan/Motor/Periode/Status; 3 baris: RR-8492014 Budi Santoso Honda Vario 160 05&#8211;07 Des 2026 Menunggu Verifikasi; RR-8491982 Siti Rahmawati Yamaha NMAX 05&#8211;08 Des 2026 Menunggu Verifikasi; RR-8491840 Dimas Pratama Honda CB150R 04&#8211;06 Des 2026 Diverifikasi
+<p>'Ringkasan aktivitas rental' (kolom 4): 'Pemesanan baru RR-8492014 &#8212;&nbsp;Budi Santoso mengajukan Honda Vario 160.' | 'Verifikasi pemesanan RR-8491840 &#8212;&nbsp;Siap diproses Petugas untuk penyerahan.' | 'Honda Beat dalam perawatan &#8212;&nbsp;Servis berkala di bengkel mitra.'
+</li>
+</ul>
+</li>
+<li>6.2 view-motor ('Manajemen Kendaraan')
+<ul><li><p>Deskripsi 'Kelola data unit motor, nomor polisi, harga sewa, dan status ketersediaan.'; tombol '+ Tambah Motor' -&gt; openMotorModal('Tambah Motor')
+<p>Tabel: Motor | Nomor Polisi | Tahun | Harga Sewa / Hari | Status | Aksi &#8212;&nbsp;foto thumbnail + nama + 'Tipe &#183;&nbsp;cc'
+<p>Baris: Honda Vario 160 (Matic &#183;&nbsp;160 cc) AB 4821 XY 2024 Rp 120.000 Tersedia | Yamaha NMAX (Matic &#183;&nbsp;155 cc) AB 2190 JK 2023 Rp 150.000 Disewa | Honda Beat (Matic &#183;&nbsp;110 cc) AB 7712 LM 2022 Rp 85.000 Perawatan | Honda CB150R (Sport &#183;&nbsp;150 cc) AB 9034 PQ 2023 Rp 140.000 Tersedia
+<p>Aksi: 'Edit' -&gt; openMotorModal('Edit Motor &#8212;&nbsp;&lt;nama&gt;'); 'Hapus' = tombol TANPA handler
+</li>
+</ul>
+</li>
+<li>6.3 view-pemesanan ('Pengelolaan Pemesanan')
+<ul><li><p>Deskripsi 'Periksa pengajuan sewa dari pelanggan dan lakukan verifikasi atau penolakan.'
+<p>Kolom: Kode Pemesanan | Nama Pelanggan | Motor | Tanggal Mulai &#8211;&nbsp;Selesai | Total Biaya | Status | Aksi
+<p>Baris: RR-8492014 Budi Santoso Vario 160, 05 Des &#8212;&nbsp;07 Des 2026, Rp 240.000, Menunggu Verifikasi, aksi Detail / Verifikasi / Tolak | RR-8491982 Siti Rahmawati NMAX, 05 Des &#8212;&nbsp;08 Des 2026, Rp 450.000, Menunggu Verifikasi, aksi Detail / Verifikasi / Tolak | RR-8491840 Dimas Pratama CB150R, 04 Des &#8212;&nbsp;06 Des 2026, Rp 280.000, Diverifikasi, aksi Detail
+</li>
+</ul>
+</li>
+<li>6.4 view-pembayaran ('Verifikasi Pembayaran')
+<ul><li><p>Deskripsi 'Periksa catatan pembayaran pelanggan secara manual sebelum transaksi berjalan.'
+<p>Kolom: Kode Pembayaran | Kode Pemesanan | Pelanggan | Nominal | Metode | Tanggal | Status | Aksi
+<p>PAY-30192 RR-8492014 Budi Santoso Rp 240.000 Transfer Bank 04 Des 2026 Menunggu Verifikasi [tombol 'Verifikasi Pembayaran'] | PAY-30188 RR-8491840 Dimas Pratama Rp 280.000 Tunai di Tempat 04 Des 2026 Diverifikasi [teks 'Tercatat']
+</li>
+</ul>
+</li>
+<li>6.5 view-riwayat ('Riwayat Penyewaan')
+<ul><li><p>Deskripsi 'Daftar seluruh transaksi penyewaan yang pernah tercatat di sistem.'; kolom Kode | Pelanggan | Motor | Periode Sewa | Total Biaya | Status
+<p>RR-8491502 Andi Wijaya Yamaha NMAX 28 Nov &#8212;&nbsp;30 Nov 2026 Rp 300.000 Selesai | RR-8491410 Rina Kusuma Honda Vario 160 25 Nov &#8212;&nbsp;27 Nov 2026 Rp 240.000 Selesai
+</li>
+</ul>
+</li>
+<li>6.6 Modal #motorModal
+<ul><li><p>Judul dinamis #motorModalTitle ('Tambah Motor' / 'Edit Motor &#8212;&nbsp;&#8230;'); tombol ikon close; openMotorModal/closeMotorModal (hidden&lt;-&gt;flex)
+<p>Field: Nama motor (placeholder 'Contoh: Honda Vario 160'); Tipe (Matic/Manual/Sport); Nomor polisi ('AB 1234 CD'); Tahun (number '2024'); Harga sewa / hari (number '120000'); Status motor (Tersedia/Disewa/Perawatan); tombol 'Batal' &amp; 'Simpan Data Motor'
+</li>
+</ul>
+</li>
+<li>6.7 Halaman form terpisah &#8212;&nbsp;Form Data Motor (WF-24/WF-07)
+<ul><li><p>Header 'Form Admin Rental &#183;&nbsp;Data Motor'; H1 'Tambah / Edit Data Motor'; badge Admin Rental; sidebar sama
+<p>Seksi 'Informasi Unit Motor': Nama motor (default 'Honda Vario 160'); Tipe motor (Matic/Manual/Sport); Nomor polisi (default 'AB 4821 XY'); Tahun kendaraan (2024); Kapasitas mesin (cc) (default '160 cc'); Harga sewa / hari (Rp) (120000); Status motor (Tersedia/Disewa/Perawatan); Deskripsi &amp; spesifikasi singkat (textarea 3 baris, isi 'Motor matic 160 cc untuk mobilitas harian dan perjalanan dalam kota.')
+<p>Panel 'Foto Unit Motor': pratinjau foto ('Pratinjau foto motor'), input file 'Ganti foto motor', teks 'Foto ini ditampilkan pada katalog pelanggan dan daftar kendaraan Admin Rental.'
+<p>Tombol 'Batal' (-&gt; AdminRental) dan 'Simpan Data Motor' -&gt; saveForm(e,id) menampilkan pesan 'Data motor berhasil disimpan (simulasi prototype).'
+</li>
+</ul>
+</li>
+<li>6.8 Form Verifikasi Pemesanan &amp; Pembayaran (WF-25/WF-08)
+<ul><li><p>Header 'Form Admin Rental &#183;&nbsp;Verifikasi'; H1 'Verifikasi Pemesanan &amp; Pembayaran'
+<p>Kartu 'Keputusan Verifikasi Admin': Kode pemesanan RR-8492014 (read-only); Kode pembayaran PAY-30192 (read-only); Status pemesanan (Menunggu Verifikasi/Diverifikasi/Ditolak); Status pembayaran (sama); Metode pembayaran (Transfer Bank/Tunai di Tempat); Nominal dibayar (Rp) 240000; Catatan verifikasi Admin (textarea, placeholder 'Tambahkan catatan pemeriksaan identitas, jadwal, atau alasan penolakan bila ditolak', isi contoh 'Identitas KTP dan bukti transfer sesuai.')
+<p>Panel kanan 'Ringkasan Pengajuan': badge Menunggu Verifikasi; foto Honda Vario 160; '05 Des 2026 &#8212;&nbsp;07 Des 2026 (2 hari)'; Pelanggan Budi Santoso; Nomor telepon 0812-3456-7890; Nomor identitas 3404011205980003; Total biaya sewa Rp 240.000
+<p>'Simpan Verifikasi' -&gt; pesan 'Status verifikasi pemesanan dan pembayaran disimpan (simulasi prototype).'; 'Batal' -&gt; AdminRental
+<p>Mobile: label 'Telepon' dan 'NIK' (disingkat), ringkasan di ATAS keputusan; judul 'Verifikasi Pemesanan'
+</li>
+</ul>
+</li>
+<li>6.9 Halaman Verifikasi Pembayaran (WF-26/WF-09)
+<ul><li><p>KPI: Menunggu Verifikasi 2 | Sudah Diverifikasi 18 | Total Nominal Terverifikasi Rp 6.480.000
+<p>'Daftar Pembayaran Pelanggan' &#8212;&nbsp;'Periksa nominal, metode, dan tanggal pembayaran sebelum melakukan verifikasi.'; kolom Kode Pembayaran, Kode Pemesanan, Nama Pelanggan, Nominal Pembayaran, Metode Pembayaran, Tanggal Pembayaran, Status Pembayaran, Aksi
+<p>PAY-30192 RR-8492014 Budi Santoso Rp 240.000 Transfer Bank 04 Des 2026 Menunggu | PAY-30191 RR-8491982 Siti Rahmawati Rp 450.000 Transfer Bank 04 Des 2026 Menunggu | PAY-30188 RR-8491840 Dimas Pratama Rp 280.000 Tunai di Tempat 04 Des 2026 Diverifikasi | PAY-30175 RR-8491502 Andi Wijaya Rp 300.000 Transfer Bank 30 Nov 2026 Diverifikasi
+<p>verifyPay(id, btn): ubah badge #status-&lt;id&gt; menjadi 'Diverifikasi' (kelas bg-success-surface px-md py-xs text-label-sm text-on-success-surface) dan ganti tombol dengan teks 'Terverifikasi' (text-label-sm text-ink-soft); KPI TIDAK ikut berubah
+</li>
+</ul>
+</li>
+<li>6.10 Halaman Riwayat Penyewaan (WF-27/WF-10)
+<ul><li><p>Header 'Admin Rental &#183;&nbsp;Arsip Transaksi'; H1 'Riwayat Penyewaan'; pencarian #riwayatSearch ('Cari kode, nama pelanggan, atau motor...'); dropdown #riwayatStatus (Semua Status, Selesai, Berjalan, Diverifikasi, Ditolak); penghitung #riwayatCount '5 transaksi'
+<p>Tabel TANPA tombol ubah: Kode Transaksi | Pelanggan | Motor | Periode Sewa | Total Biaya | Status Transaksi
+<p>RR-8491604 Hendra Gunawan Yamaha NMAX 02 Des &#8212;&nbsp;04 Des 2026 Rp 300.000 Berjalan | RR-8491840 Dimas Pratama Honda CB150R 04 Des &#8212;&nbsp;06 Des 2026 Rp 280.000 Diverifikasi | RR-8491502 Andi Wijaya Yamaha NMAX 28 Nov &#8212;&nbsp;30 Nov 2026 Rp 300.000 Selesai | RR-8491410 Rina Kusuma Honda Vario 160 25 Nov &#8212;&nbsp;27 Nov 2026 Rp 240.000 Selesai | RR-8491309 Fajar Nugroho Honda Beat 22 Nov &#8212;&nbsp;23 Nov 2026 Rp 85.000 Ditolak
+<p>filterHistory(): tampilkan baris .hist-row jika (status='Semua' atau data-status sama) dan (kosong atau data-text mengandung kata kunci, case-insensitive); perbarui jumlah
+</li>
+</ul>
+</li>
+<li>6.11 Mobile Admin (varian _mobile)
+<ul><li><p>Header 'Admin Rental' + logout; bottom nav: Dashboard, Motor, Bayar, Riwayat; tombol '+ Motor' di dashboard
+<p>Dashboard: judul 'Dashboard Admin'; KPI: Total motor terdaftar 12 (Unit aktif), Motor tersedia 8 (Siap disewa), Pemesanan menunggu 3 (Perlu verifikasi), Pembayaran menunggu 2 (Cek transfer)
+<p>'Pemesanan Terbaru' kartu: RR-8492014 Budi Santoso Menunggu &#8212;&nbsp;tombol 'Tinjau &amp; Verifikasi'; RR-8491982 Siti Rahmawati Menunggu &#8212;&nbsp;tombol 'Detail Pemesanan'; RR-8491840 Dimas Pratama Diverifikasi; lalu 'Ringkasan Aktivitas' (aktivitas 2: 'Verifikasi RR-8491840 selesai')
+<p>Form data motor mobile: foto di atas; label 'Kapasitas (cc)', 'Tahun', 'Harga / hari (Rp)'; 'Simpan Data Motor' + 'Batal'
+<p>Pembayaran mobile: kartu 'PAY-30192 &#183;&nbsp;RR-8492014' dst., label 'Menunggu'/'Diverifikasi', 'Transfer Bank &#183;&nbsp;04 Des 2026'; Riwayat mobile: kartu dengan status &amp; periode '02&#8211;04 Des 2026'
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 6 &#8212;&nbsp;Admin Rental &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 7 &#8212;&nbsp;Petugas Rental
+<ul><li>Kerangka desktop (PetugasRental.html &#8212;&nbsp;SPA)
+<ul><li><p>Sidebar: logo + 'AGUNG MOTOR' + 'Petugas Rental'; nav: Dashboard, Penyerahan Motor (key), Pengembalian Motor (assignment_return), Riwayat Tugas (fact_check); 'Keluar'
+<p>Topbar: 'Panel Lapangan &#183;&nbsp;Petugas Rental'; badge ikon engineering 'Petugas Rental'; switchView seperti admin (judul: 'Dashboard Petugas', 'Penyerahan Motor', 'Pengembalian Motor', 'Riwayat Tugas')
+<p>Data keuangan dan harga sewa TIDAK ditampilkan di peran ini (WF-11)
+</li>
+</ul>
+</li>
+<li>7.1 Dashboard
+<ul><li><p>4 KPI: Motor siap diserahkan 3 (Sudah diverifikasi Admin) | Motor sedang disewa 4 (Unit berada di pelanggan) | Pengembalian perlu diproses 2 (Jadwal kembali hari ini) | Transaksi selesai 18 (Bulan berjalan)
+<p>Dua kolom: 'Antrean penyerahan motor' (tombol 'Buka halaman' -&gt; switchView penyerahan): RR-8491840 &#183;&nbsp;Dimas Pratama, Honda CB150R &#183;&nbsp;04&#8211;06 Des 2026, [Proses]; RR-8491815 &#183;&nbsp;Teguh Putra, Honda Vario 160 &#183;&nbsp;04&#8211;05 Des 2026, [Proses]
+<p>'Antrean pengembalian motor' (tombol 'Buka halaman'): RR-8491604 &#183;&nbsp;Hendra Gunawan, Yamaha NMAX &#183;&nbsp;Batas: 04 Des 2026 [Proses]; RR-8491590 &#183;&nbsp;Maya Sari, Honda Beat &#183;&nbsp;Batas: 04 Des 2026 [Proses]
+</li>
+</ul>
+</li>
+<li>7.2 Penyerahan Motor ('Daftar Penyerahan Motor')
+<ul><li><p>'Pemesanan yang telah diverifikasi Admin dan siap diserahkan kepada pelanggan.'; kolom Kode Pemesanan | Pelanggan | Nomor Telepon | Motor | Tanggal Mulai &#8211;&nbsp;Selesai | Aksi
+<p>RR-8491840 Dimas Pratama 0812-3456-7890 Honda CB150R 04 Des &#8212;&nbsp;06 Des 2026 | RR-8491815 Teguh Putra 0857-9988-1122 Honda Vario 160 04 Des &#8212;&nbsp;05 Des 2026; aksi 'Proses Penyerahan' -&gt; openHandoverModal(kode, motor)
+</li>
+</ul>
+</li>
+<li>7.3 Pengembalian Motor ('Daftar Pengembalian Motor')
+<ul><li><p>'Catat kondisi akhir motor saat dikembalikan. Keterlambatan dicatat secara manual tanpa perhitungan denda otomatis.'; kolom Kode Pemesanan | Pelanggan | Motor | Batas Pengembalian | Aksi
+<p>RR-8491604 Hendra Gunawan Yamaha NMAX 04 Des 2026 | RR-8491590 Maya Sari Honda Beat 04 Des 2026; aksi 'Proses Pengembalian' -&gt; openReturnModal(kode, motor)
+</li>
+</ul>
+</li>
+<li>7.4 Riwayat Tugas (dalam SPA)
+<ul><li><p>'Catatan penyerahan dan pengembalian motor yang telah diselesaikan.'; kolom Kode | Jenis Tugas | Motor | Kilometer | Status
+<p>RR-8491502 Pengembalian Motor Yamaha NMAX 14.320 km Selesai | RR-8491604 Penyerahan Motor Yamaha NMAX 14.110 km Tercatat
+</li>
+</ul>
+</li>
+<li>7.5 Modal
+<ul><li><p>#handoverModal 'Catat Penyerahan Motor' (subjudul '&lt;kode&gt; &#183;&nbsp;&lt;motor&gt;'): Tanggal penyerahan (2026-12-04); Kilometer awal (placeholder 12450); Kondisi bahan bakar (Penuh/3/4 Tangki/1/2 Tangki/1/4 Tangki); Kondisi fisik motor (Baik / Mulus, Ada Goresan Ringan, Perlu Catatan Khusus); Catatan kerusakan atau kondisi kendaraan (placeholder 'Catat kondisi bodi, lampu, ban, atau kelengkapan helm/STNK'); Batal / Simpan Penyerahan
+<p>#returnModal 'Catat Pengembalian Motor': Tanggal kembali aktual (2026-12-04); Kilometer akhir (placeholder 14320); BBM (4 opsi); Kondisi fisik (Baik / Sesuai Kondisi Awal, Ada Kerusakan Baru); 'Status keterlambatan (pencatatan manual)' (Tepat Waktu, Terlambat (Dicatat Manual)); Catatan pengembalian (placeholder 'Catat kondisi motor saat kembali atau keterangan keterlambatan bila ada'); Batal / Simpan Pengembalian
+<p>closeModal(id): hidden&lt;-&gt;flex
+</li>
+</ul>
+</li>
+<li>7.6 Form Penyerahan Motor (WF-29/WF-12)
+<ul><li><p>Header 'Form Petugas Rental &#183;&nbsp;Penyerahan'; H1 'Form Penyerahan Motor'; seksi 'Pencatatan Kondisi Awal Motor'
+<p>Field: Tanggal penyerahan 2026-12-04; Kilometer awal (km) 12450 (placeholder 'Contoh: 12450'); Kondisi bahan bakar; Kondisi fisik motor; Catatan kerusakan atau kondisi kendaraan (4 baris; isi 'Bodi mulus, lampu dan rem berfungsi baik, 2 helm dan STNK diserahkan.')
+<p>Panel 'Pemesanan Siap Serah': badge Diverifikasi; Honda CB150R, 'AB 9034 PQ &#183;&nbsp;150 cc'; Kode RR-8491840; Dimas Pratama; telepon 0812-3456-7890; Periode 04 Des &#8212;&nbsp;06 Des 2026
+<p>'Simpan Penyerahan' -&gt; 'Penyerahan motor berhasil dicatat (simulasi prototype).'; 'Batal' -&gt; PetugasRental
+</li>
+</ul>
+</li>
+<li>7.7 Form Pengembalian Motor (WF-30/WF-13)
+<ul><li><p>Header 'Form Petugas Rental &#183;&nbsp;Pengembalian'; seksi 'Pencatatan Kondisi Akhir Motor'
+<p>Field: Tanggal kembali aktual 2026-12-04; Kilometer akhir (km) 14320; BBM; Kondisi fisik (Baik / Sesuai Kondisi Awal, Ada Kerusakan Baru); Status keterlambatan (dicatat manual); Catatan pengembalian (isi 'Unit kembali lengkap dengan 2 helm dan STNK tanpa kerusakan baru.')
+<p>Kotak info: 'Keterlambatan dicatat secara manual oleh petugas. Sistem tidak menghitung denda secara otomatis.' (TIDAK ada kalkulator denda)
+<p>Panel kanan 'Data Penyewaan Berjalan': badge Disewa; Yamaha NMAX 'AB 2190 JK &#183;&nbsp;155 cc'; Kode RR-8491604; Hendra Gunawan; Kilometer awal 14.110 km; Tanggal batas pengembalian 04 Des 2026 (agar selisih km dan keterlambatan terlihat)
+<p>'Simpan Pengembalian' -&gt; 'Pengembalian motor berhasil dicatat (simulasi prototype).'
+</li>
+</ul>
+</li>
+<li>7.8 Halaman Riwayat Tugas (WF-31/WF-14)
+<ul><li><p>'Petugas Rental &#183;&nbsp;Log Aktivitas'; H1 'Riwayat Tugas Petugas'; chip: Semua Aktivitas, Penyerahan Motor, Pengembalian Motor -&gt; filterTasks(kind, btn); penghitung #taskCount '4 catatan tugas'
+<p>Kolom: Kode | Jenis Aktivitas | Pelanggan | Motor | Tanggal &amp; Jam | Kilometer | Catatan Kondisi (bukti serah-terima bila terjadi sengketa)
+<p>RR-8491502 Pengembalian Andi Wijaya Yamaha NMAX 30 Nov 2026 &#183;&nbsp;16:40 14.320 km 'Tepat waktu, kondisi bodi baik, BBM penuh.' | RR-8491604 Penyerahan Hendra Gunawan Yamaha NMAX 02 Des 2026 &#183;&nbsp;09:15 14.110 km '2 helm &amp; STNK diserahkan, tangki penuh.' | RR-8491410 Pengembalian Rina Kusuma Honda Vario 160 27 Nov 2026 &#183;&nbsp;18:05 8.940 km 'Terlambat 1 jam (dicatat manual), kondisi baik.' | RR-8491502 Penyerahan Andi Wijaya Yamaha NMAX 28 Nov 2026 &#183;&nbsp;08:30 14.050 km 'Kondisi mulus, 3/4 tangki BBM.' (urutan baris dipertahankan, tidak kronologis)
+<p>Mobile: kartu dengan kilometer dan chip filter yang sama
+</li>
+</ul>
+</li>
+<li>7.9 Mobile Petugas
+<ul><li><p>Bottom nav: Dashboard, Serah, Kembali, Riwayat; header 'Petugas Rental' + logout
+<p>Dashboard: KPI Siap diserahkan 3 (Terverifikasi), Sedang disewa 4 (Di pelanggan), Perlu kembali 2 (Jadwal hari ini), Selesai 18 (Bulan berjalan); 'Antrean Penyerahan' (tautan 'Buka form') dengan badge 'Siap Serah' + tombol 'Proses Penyerahan'; 'Antrean Pengembalian' dengan badge 'Disewa' + 'Proses Pengembalian'
+<p>Form mobile memakai label ringkas: 'Tgl penyerahan', 'KM awal', 'Bahan bakar', 'Kondisi fisik', 'Goresan Ringan', 'Catatan Khusus', 'Tgl kembali aktual', 'KM akhir'
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 7 &#8212;&nbsp;Petugas Rental &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 8 &#8212;&nbsp;Pemilik Rental
+<ul><li>Kerangka desktop (PemilikRental.html &#8212;&nbsp;SPA)
+<ul><li><p>Sidebar: 'AGUNG MOTOR' + 'Pemilik Rental'; nav: Dashboard (-&gt; judul 'Ringkasan Eksekutif'), Laporan Pendapatan (bar_chart, id 'pendapatan'), Performa Armada (two_wheeler, id 'performa'); 'Keluar'
+<p>Topbar: 'Laporan &amp; Performa &#183;&nbsp;Pemilik Rental'; badge ikon analytics 'Pemilik Rental'; hanya memantau &#8212;&nbsp;tanpa tombol edit operasional (WF-15/WF-32)
+</li>
+</ul>
+</li>
+<li>8.1 Dashboard / Ringkasan Eksekutif
+<ul><li><p>KPI: Pendapatan tercatat (contoh) Rp 6.480.000 (Pembayaran terverifikasi) | Total transaksi selesai 18 (Periode berjalan) | Motor aktif disewa 4 / 12 (Unit sedang beroperasi) | Unit dalam perawatan 1 (Servis berkala)
+<p>'Ringkasan transaksi per kategori': Matic (Vario 160, NMAX, Beat) 14 transaksi selesai Rp 4.920.000 | Sport (Honda CB150R) 4 transaksi selesai Rp 1.560.000
+<p>'Catatan laporan prototype': 'Angka pendapatan dan jumlah transaksi pada halaman ini merupakan data contoh untuk memperlihatkan struktur laporan Pemilik Rental sebelum terhubung ke basis data operasional.'
+</li>
+</ul>
+</li>
+<li>8.2 Laporan Pendapatan
+<ul><li><p>'Laporan Pendapatan Penyewaan' &#8212;&nbsp;'Rekapitulasi pembayaran yang telah diverifikasi Admin Rental.'; kolom Kode Pembayaran | Motor | Metode | Tanggal | Nominal
+<p>PAY-30188 Honda CB150R Tunai di Tempat 04 Des 2026 Rp 280.000 | PAY-30175 Yamaha NMAX Transfer Bank 30 Nov 2026 Rp 300.000
+</li>
+</ul>
+</li>
+<li>8.3 Performa Armada Motor (tabel dalam SPA)
+<ul><li><p>'Ringkasan frekuensi penyewaan per unit motor.'; kolom Motor | Nomor Polisi | Frekuensi Sewa | Status Saat Ini
+<p>Honda Vario 160 AB 4821 XY 7 kali Tersedia | Yamaha NMAX AB 2190 JK 5 kali Disewa | Honda CB150R AB 9034 PQ 4 kali Tersedia (Honda Beat TIDAK tercantum)
+</li>
+</ul>
+</li>
+<li>8.4 Form Filter &amp; Laporan (WF-33/WF-16)
+<ul><li><p>Header 'Form Pemilik Rental &#183;&nbsp;Laporan'; H1 'Filter &amp; Buat Laporan Rental'; 'Parameter Laporan'
+<p>Field: Tanggal mulai laporan 2026-11-01; Tanggal selesai laporan 2026-12-04; Jenis laporan (Laporan Pendapatan, Performa Armada Motor, Ringkasan Transaksi Selesai); Kategori motor (Semua Kategori, Matic, Manual, Sport); Metode pembayaran (Semua Metode (Transfer Bank &amp; Tunai), Transfer Bank, Tunai di Tempat); Catatan evaluasi pemilik (opsional; isi contoh 'Evaluasi utilisasi unit Matic selama bulan berjalan.')
+<p>Panel 'Ringkasan Periode Terpilih': Total pendapatan terverifikasi Rp 6.480.000; Periode 01 Nov &#8212;&nbsp;04 Des 2026; Transaksi selesai 18 transaksi; Kategori teratas Matic (14 transaksi)
+<p>'Tampilkan Laporan' -&gt; 'Filter laporan diterapkan (simulasi prototype).'; 'Kembali' -&gt; PemilikRental; mobile: ringkasan periode di ATAS parameter
+</li>
+</ul>
+</li>
+<li>8.5 Halaman Performa Armada &amp; Usaha (WF-34/WF-17)
+<ul><li><p>Label 'Pemilik Rental &#183;&nbsp;Analisis Usaha (Data Contoh)'; H1 'Performa Rental &amp; Armada'; halaman TANPA JavaScript (grafik statis dari CSS)
+<p>Grafik 'Jumlah Penyewaan' (6 bulan terakhir, '78 sewa'): Jul 9, Agu 12, Sep 11, Okt 14, Nov 16, Des 18 &#8212;&nbsp;batang div dengan tinggi px inline, label bulan di bawah
+<p>Grafik 'Pendapatan per Periode' (juta Rp, 'Rp 6,48 jt'): Jul 3,1; Agu 4,2; Sep 3,9; Okt 4,8; Nov 5,6; Des 6,5
+<p>Tinggi batang &amp; wadah: desktop memakai wadah 180px/120px; mobile 164px/108px (salin nilai height inline dari HTML)
+<p>'Motor Paling Sering Disewa': Honda Vario 160 (Matic &#183;&nbsp;160 cc) 24x | Yamaha NMAX (Matic &#183;&nbsp;155 cc) 19x | Honda CB150R (Sport &#183;&nbsp;150 cc) 14x
+<p>'Perbandingan Status Transaksi' (bar lebar %): Selesai 18 (69%) | Berjalan 4 (15%) | Menunggu Verifikasi 3 (12%) | Ditolak 1 (4%) &#8212;&nbsp;wireframe menggabung Menunggu/Ditolak jadi 4 (16%)
+<p>'Penggunaan Armada' Total 12 unit terdaftar: Tersedia 7 unit | Sedang Disewa 4 unit | Perawatan 1 unit
+<p>Grid analitik 3 panel rasio 5:4:3 (desktop); grafik muat tanpa scroll horizontal pada 390px (WF-17)
+</li>
+</ul>
+</li>
+<li>8.6 Mobile Pemilik
+<ul><li><p>Bottom nav: Ringkasan, Laporan, Performa; header 'Pemilik Rental' + logout
+<p>Ringkasan Eksekutif: Pendapatan tercatat (contoh) Rp 6.480.000; Transaksi selesai 18; Motor disewa 4 / 12 (1 unit perawatan); 'Transaksi per Kategori' + tombol 'Filter'; 'Catatan Laporan Prototype'
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 8 &#8212;&nbsp;Pemilik Rental &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 9 &#8212;&nbsp;Set Wireframe (WF-01 s.d. WF-34) &amp; Alasan Desain
+<ul><li>Cara membaca
+<ul><li><p>Wireframe memakai kotak [ IMG ], [ Input: ... ], [SUBMIT], catatan bernomor kuning (alasan desain) dan kode WF-xx di pojok
+<p>Penomoran: WF-01..17 mobile; WF-18..22 website pelanggan; WF-23..34 desktop internal
+<p>Satu gambar PNG di ZIP (image_723af4.png) adalah wireframe 'SI Pengajuan Skripsi' (WF-01 &#183;&nbsp;Login UC-01, email std.umk.ac.id) &#8212;&nbsp;SISA PROYEK LAIN, bukan bagian sistem ini
+</li>
+</ul>
+</li>
+<li>Mobile (WF-01..17)
+<ul><li>WF-01 &#8212;&nbsp;Beranda &amp; Katalog
+<ul><li>Kartu katalog dengan aksi ganda Lihat Detail + Pesan
+
+</li>
+
+</ul>
+</li>
+<li>WF-02 &#8212;&nbsp;Detail Motor
+<ul><li>Foto dan harga sewa/hari di atas lipatan agar penyewa yakin sebelum memeriksa spesifikasi
+
+</li>
+
+</ul>
+</li>
+<li>WF-03 &#8212;&nbsp;Form Pemesanan
+<ul><li><p>Kartu ringkasan di atas form agar tidak lupa unit dan tarif; kolom KTP/SIM C dan kotak peringatan sesuai syarat verifikasi Admin
+</li>
+</ul>
+</li>
+<li>WF-04 &#8212;&nbsp;Pesanan Saya
+<ul><li>Kode, badge status, ringkasan unit, dan langkah berikutnya
+
+</li>
+
+</ul>
+</li>
+<li>WF-05 &#8212;&nbsp;Login Internal
+<ul><li><p>Username &amp; password dicek ke tabel pengguna, diarahkan ke dashboard sesuai pilihan; galat di bawah form tanpa menghapus isian username
+</li>
+</ul>
+</li>
+<li>WF-06 &#8212;&nbsp;Dashboard Admin
+<ul><li>KPI beban kerja harian
+
+</li>
+
+</ul>
+</li>
+<li>WF-07 &#8212;&nbsp;Form Data Motor (Admin)
+<ul><li>Form data unit + foto
+
+</li>
+
+</ul>
+</li>
+<li>WF-08 &#8212;&nbsp;Form Verifikasi (Admin)
+<ul><li>NIK dan telepon pelanggan di bagian atas agar Admin bisa langsung mencocokkan keabsahan pengajuan
+
+</li>
+
+</ul>
+</li>
+<li>WF-09 &#8212;&nbsp;Verifikasi Pembayaran (Admin)
+<ul><li><p>Kode bayar, kode pesan, metode, dan nominal dalam satu kartu agar Admin cepat memvalidasi transfer masuk
+</li>
+</ul>
+</li>
+<li>WF-10 &#8212;&nbsp;Riwayat Penyewaan (Admin)
+<ul><li>Menggabungkan pemesanan, durasi, total biaya agar riwayat tidak bisa diubah sembarangan
+
+</li>
+
+</ul>
+</li>
+<li>WF-11 &#8212;&nbsp;Dashboard Petugas
+<ul><li><p>Hanya angka serah-terima unit di lapangan; data keuangan dan harga sewa disembunyikan dari peran Petugas
+</li>
+</ul>
+</li>
+<li>WF-12 &#8212;&nbsp;Form Penyerahan
+<ul><li>Catat kondisi awal
+
+</li>
+
+</ul>
+</li>
+<li>WF-13 &#8212;&nbsp;Form Pengembalian
+<ul><li><p>Tidak ada kalkulator denda otomatis; keterlambatan hanya dicatat manual pada dropdown dan kolom catatan
+</li>
+</ul>
+</li>
+<li>WF-14 &#8212;&nbsp;Riwayat Tugas Petugas
+<ul><li><p>Mencatat waktu serah/kembali, kilometer, dan catatan kondisi sebagai bukti serah-terima bila terjadi sengketa
+</li>
+</ul>
+</li>
+<li>WF-15 &#8212;&nbsp;Dashboard Pemilik
+<ul><li><p>Hanya memantau pendapatan terverifikasi, jumlah transaksi selesai, dan utilisasi armada tanpa tombol edit operasional
+</li>
+</ul>
+</li>
+<li>WF-16 &#8212;&nbsp;Filter Laporan Pemilik
+<ul><li>Ringkasan periode di atas agar Pemilik langsung melihat total saat parameter diubah
+
+</li>
+
+</ul>
+</li>
+<li>WF-17 &#8212;&nbsp;Performa Armada Pemilik
+<ul><li>Grafik batang 6 kolom muat tanpa scroll horizontal pada 390 px
+
+</li>
+
+</ul>
+</li>
+
+</ul>
+</li>
+<li>Website pelanggan (WF-18..22)
+<ul><li>WF-18 &#8212;&nbsp;Beranda &amp; Katalog (Website)
+<ul><li><p>Hero split editorial 12 kolom + menu header menggantikan bottom bar, tombol Login Internal dipisah; filter sejajar satu baris; grid katalog 2 kolom
+</li>
+</ul>
+</li>
+<li>WF-19 &#8212;&nbsp;Detail Motor (Website)
+<ul><li><p>Kiri galeri + tabel spesifikasi, kanan kalkulator tarif; ubah tanggal langsung melihat estimasi total
+</li>
+</ul>
+</li>
+<li>WF-20 &#8212;&nbsp;Form Pemesanan (Website)
+<ul><li>Menu utama disembunyikan agar fokus; form 2 kolom; kartu ringkasan motor persisten di kanan
+
+</li>
+
+</ul>
+</li>
+<li>WF-21 &#8212;&nbsp;Pesanan Saya (Website)
+<ul><li><p>Tombol uji dua kondisi (ada pesanan / belum ada); panduan langkah berikutnya agar pelanggan tidak perlu bertanya manual
+</li>
+</ul>
+</li>
+<li>WF-22 &#8212;&nbsp;Login Internal (Website)
+<ul><li><p>Panel identitas kiri + form kanan tanpa header publik; hanya Username &amp; Password tanpa tombol daftar; tautan kembali ke katalog
+</li>
+</ul>
+</li>
+
+</ul>
+</li>
+<li>Desktop internal (WF-23..34)
+<ul><li>WF-23 &#8212;&nbsp;Dashboard Admin
+<ul><li>Sidebar persisten 5 modul; 4 KPI prioritas; tabel pemesanan &amp; log aktivitas berdampingan (8:4)
+
+</li>
+
+</ul>
+</li>
+<li>WF-24 &#8212;&nbsp;Form Data Motor
+<ul><li>Grid 2&#8211;3 kolom agar semua field dalam satu layar; pratinjau foto yang akan tampil di katalog
+
+</li>
+
+</ul>
+</li>
+<li>WF-25 &#8212;&nbsp;Form Verifikasi
+<ul><li><p>Kode transaksi read-only; status pemesanan &amp; pembayaran berdampingan; panel referensi identitas di kanan
+</li>
+</ul>
+</li>
+<li>WF-26 &#8212;&nbsp;Verifikasi Pembayaran
+<ul><li><p>KPI antrean + total nominal terverifikasi untuk kontrol kas; tabel memuat semua atribut pembayaran wajib
+</li>
+</ul>
+</li>
+<li>WF-27 &#8212;&nbsp;Riwayat Penyewaan
+<ul><li>Pencarian + filter status; tanpa tombol ubah demi integritas catatan historis
+
+</li>
+
+</ul>
+</li>
+<li>WF-28 &#8212;&nbsp;Dashboard Petugas
+<ul><li>Ringkasan sejajar satu baris; antrean penyerahan (kiri, tombol utama) dan pengembalian (kanan)
+
+</li>
+
+</ul>
+</li>
+<li>WF-29 &#8212;&nbsp;Form Penyerahan
+<ul><li><p>Rekam tgl, km awal, BBM, kondisi fisik, kelengkapan sebagai acuan saat pengembalian; pastikan nopol dan identitas tepat
+</li>
+</ul>
+</li>
+<li>WF-30 &#8212;&nbsp;Form Pengembalian
+<ul><li>Pencatatan keterlambatan manual; panel kanan pembanding km awal dan batas kembali
+
+</li>
+
+</ul>
+</li>
+<li>WF-31 &#8212;&nbsp;Riwayat Tugas
+<ul><li>Jejak waktu, pembacaan odometer, catatan fisik sebagai bukti audit
+
+</li>
+
+</ul>
+</li>
+<li>WF-32 &#8212;&nbsp;Dashboard Pemilik
+<ul><li><p>Omzet terverifikasi, volume transaksi selesai, rasio utilisasi 4/12, unit perawatan; bandingkan Matic vs Sport
+</li>
+</ul>
+</li>
+<li>WF-33 &#8212;&nbsp;Filter &amp; Laporan
+<ul><li><p>Rentang tanggal, jenis, kategori, metode, catatan dalam satu panel; ringkasan periode langsung berubah
+</li>
+</ul>
+</li>
+<li>WF-34 &#8212;&nbsp;Performa Armada
+<ul><li>Dua grafik tren berdampingan; grid analitik 3 panel (5:4:3)
+
+</li>
+
+</ul>
+</li>
+
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 9 &#8212;&nbsp;Wireframe &amp; Alasan Desain &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 10 &#8212;&nbsp;Data Contoh Master (satu sumber kebenaran)
+<ul><li>Motor (4 unit tampil; total armada 12)
+<ul><li><p>Honda Vario 160 | Matic | 160 cc &#183;&nbsp;Automatic | AB 4821 XY | 2024 | Rp 120.000 | Tersedia | jok 2 orang
+<p>Yamaha NMAX | Matic | 155 cc &#183;&nbsp;Automatic | AB 2190 JK | 2023 | Rp 150.000 | Disewa
+<p>Honda Beat | Matic | 110 cc &#183;&nbsp;Automatic | AB 7712 LM | 2022 | Rp 85.000 | Perawatan (di katalog tetap tampil 'Tersedia')
+<p>Honda CB150R | Sport | 150 cc &#183;&nbsp;Manual | AB 9034 PQ | 2023 | Rp 140.000 | Tersedia
+</li>
+</ul>
+</li>
+<li>Pemesanan / transaksi
+<ul><li><p>RR-8492014 | Budi Santoso | Vario 160 | 05&#8211;07 Des 2026 | Rp 240.000 | Menunggu Verifikasi | tel 0812-3456-7890 | identitas 3404011205980003 | PAY-30192 Transfer Bank 04 Des
+<p>RR-8491982 | Siti Rahmawati | NMAX | 05&#8211;08 Des 2026 | Rp 450.000 | Menunggu Verifikasi | PAY-30191 Transfer Bank 04 Des
+<p>RR-8491840 | Dimas Pratama | CB150R | 04&#8211;06 Des 2026 | Rp 280.000 | Diverifikasi | tel 0812-3456-7890 | PAY-30188 Tunai di Tempat 04 Des (Diverifikasi) | siap serah
+<p>RR-8491815 | Teguh Putra | Vario 160 | 04&#8211;05 Des 2026 | tel 0857-9988-1122 | Siap Serah
+<p>RR-8491604 | Hendra Gunawan | NMAX | 02&#8211;04 Des 2026 | Rp 300.000 | Berjalan | serah 02 Des 09:15, km awal 14.110
+<p>RR-8491590 | Maya Sari | Beat | batas kembali 04 Des 2026 | Disewa
+<p>RR-8491502 | Andi Wijaya | NMAX | 28&#8211;30 Nov 2026 | Rp 300.000 | Selesai | PAY-30175 Transfer Bank 30 Nov | serah 28 Nov 08:30 km 14.050 (3/4 tangki) | kembali 30 Nov 16:40 km 14.320
+<p>RR-8491410 | Rina Kusuma | Vario 160 | 25&#8211;27 Nov 2026 | Rp 240.000 | Selesai | kembali 27 Nov 18:05 km 8.940, terlambat 1 jam
+<p>RR-8491309 | Fajar Nugroho | Beat | 22&#8211;23 Nov 2026 | Rp 85.000 | Ditolak
+</li>
+</ul>
+</li>
+<li>Angka ringkasan
+<ul><li><p>Armada 12: tersedia 8 (admin) / 7 (pemilik); disewa 4; perawatan 1
+<p>Pemesanan menunggu 3; pembayaran menunggu 2; pembayaran terverifikasi 18; total nominal terverifikasi Rp 6.480.000
+<p>Transaksi selesai 18 (Matic 14 = Rp 4.920.000; Sport 4 = Rp 1.560.000); status: Selesai 18 (69%), Berjalan 4 (15%), Menunggu 3 (12%), Ditolak 1 (4%)
+<p>Periode laporan 01 Nov &#8212;&nbsp;04 Des 2026
+</li>
+</ul>
+</li>
+<li>Rumus harga (konsisten di data)
+<ul><li><p>Total = tarif harian &#215;&nbsp;jumlah hari (selisih tanggal, minimal 1)
+<p>Contoh: Vario 2 hari 240.000; NMAX 3 hari 450.000; NMAX 2 hari 300.000; CB150R 2 hari 280.000; Beat 1 hari 85.000
+</li>
+</ul>
+</li>
+<li>Ketidakkonsistenan yang DIPERTAHANKAN (jangan diperbaiki kecuali diminta)
+<ul><li><p>Odometer mundur: NMAX dikembalikan Andi di 14.320 km (30 Nov) tetapi diserahkan ke Hendra di 14.110 km (02 Des)
+<p>Grafik jumlah sewa: batang 9+12+11+14+16+18 = 80, tetapi label '78 sewa'
+<p>Armada tersedia: 8 unit (admin) vs 7 unit (pemilik)
+<p>Vario 160 disewa 7 kali (tabel performa) vs 24x (peringkat motor paling sering disewa)
+<p>Dashboard menulis 3 pemesanan menunggu, tabel hanya 2 baris berstatus menunggu; dashboard petugas '3 siap diserahkan' tetapi antrean 2 baris
+<p>Wireframe performa menggabung Menunggu/Ditolak 4 (16%); HTML memisah 3 (12%) + 1 (4%)
+<p>Tabel performa armada pemilik tidak memuat Honda Beat
+<p>Merek: 'AGUNG MOTOR' di header vs 'Roda Rental' di &lt;title&gt; mobile pelanggan dan nama design system
+<p>Label mobile disingkat ('Menunggu', 'NIK', 'Telepon') vs istilah wajib desktop ('Menunggu Verifikasi', 'Nomor identitas')
+<p>Kategori 'Manual' ada di filter tetapi tidak ada motor Manual; CB150R spesifikasi manual tetapi kategori Sport
+<p>Login wireframe PNG memakai email kampus; HTML memakai username (+ role di mobile)
+<p>Mobile admin: RR-8491982 bertombol 'Detail Pemesanan' sedangkan RR-8492014 'Tinjau &amp; Verifikasi'
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 10 &#8212;&nbsp;Data Contoh Master &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 11 &#8212;&nbsp;Inventaris Perilaku (JavaScript &amp; Interaksi)
+<ul><li>Pelanggan
+<ul><li><p>setCategory(cat): set kategori aktif, ganti kelas chip aktif/nonaktif, panggil filterMotors()
+<p>filterMotors(): cocokkan data-name (nama) atau data-type pada kata kunci #searchInput DAN kategori aktif; toggle kelas hidden; set #motorCount '&lt;n&gt; motor contoh tersedia'; tampilkan #emptyState bila 0
+<p>showNotice(): tampilkan #noticeToast, sembunyikan setelah 2400ms
+<p>updateEstimate(): hari = max(1, round((end&#8722;start)/86400000)); #dayCount; #totalEstimate = Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(hari &#215;&nbsp;120000)
+<p>handleBookingSubmit(e): preventDefault; #bookingForm hidden; #confirmBox tampil
+<p>toggleOrderView(hasOrder): toggle #orderList/#emptyOrders dan gaya #btnWithOrder/#btnEmptyOrder
+<p>handleLogin(e): preventDefault; #loginFeedback tampil (tanpa navigasi)
+</li>
+</ul>
+</li>
+<li>Admin
+<ul><li>switchView(viewId,title), openMotorModal(title), closeMotorModal()
+
+</li>
+<li>saveForm(e,id): preventDefault; tampilkan elemen pesan sukses #id
+
+</li>
+<li>verifyPay(id,btn): ubah badge dan tombol
+
+</li>
+<li>filterHistory(): pencarian + status (data-status, data-text)
+
+</li>
+
+</ul>
+</li>
+<li>Petugas
+<ul><li>switchView, openHandoverModal(code,motor), openReturnModal(code,motor), closeModal(id)
+
+</li>
+<li>saveForm(e,id) pada form terpisah
+
+</li>
+<li>filterTasks(kind,btn): chip aktif, filter .task-row by data-kind, #taskCount
+
+</li>
+
+</ul>
+</li>
+<li>Pemilik
+<ul><li>switchView(viewId,title) pada dashboard; saveForm pada filter laporan; halaman performa tanpa JS
+
+</li>
+
+</ul>
+</li>
+<li>Yang TIDAK punya perilaku (pertahankan mati)
+<ul><li><p>Tombol Hapus motor, Detail/Verifikasi/Tolak pada tabel pemesanan admin, ikon notifikasi admin/petugas/pemilik
+<p>Tombol 'Cari Motor' (CTA hero) hanya scroll; 'Lihat Semua' mobile; tombol 'Filter' mobile pemilik
+<p>Semua kartu motor menuju Detail/Form Vario yang sama
+<p>Tidak ada penyimpanan data; refresh mengembalikan keadaan awal
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 11 &#8212;&nbsp;Perilaku &amp; Interaksi &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+<li>PART 12 &#8212;&nbsp;QA &amp; Kriteria 'Sama Persis'
+<ul><li>Cakupan layar (harus semua ada)
+<ul><li><p>Pelanggan: 5 layar &#215;&nbsp;(website + mobile) = 10
+<p>Admin: SPA desktop + Form Data Motor + Form Verifikasi + Pembayaran + Riwayat, masing-masing + mobile
+<p>Petugas: SPA desktop + Form Penyerahan + Form Pengembalian + Riwayat Tugas, masing-masing + mobile
+<p>Pemilik: SPA desktop + Form Filter + Performa, masing-masing + mobile
+<p>Wireframe: 34 layar (opsional sebagai dokumentasi)
+</li>
+</ul>
+</li>
+<li>Uji visual (bandingkan berdampingan dengan HTML sumber)
+<ul><li>Viewport 390&#215;844, 768, dan 1440; tidak ada scroll horizontal pada body
+
+</li>
+<li>Warna: hanya token palet; teks utama #181818, bukan #000000
+
+</li>
+<li>Font Manrope + ukuran/tinggi baris/letter-spacing sesuai token; angka tabular-nums
+
+</li>
+<li>Radius: kartu 18&#8211;24px, input 12px, tombol 16px/pil; garis 1px #E1E1DE
+
+</li>
+<li>Gambar: alt identik, rasio sama, tidak ada foto pengganti
+
+</li>
+
+</ul>
+</li>
+<li>Uji perilaku
+<ul><li>Filter katalog: ketik 'nmax', klik chip Sport, klik chip Manual (harus empty state)
+
+</li>
+<li>Estimasi sewa: ubah tanggal; hasil min 1 hari &#215;&nbsp;120000 format 'Rp 240.000'
+
+</li>
+<li>Submit pemesanan -&gt; kotak 'Menunggu Verifikasi' kode RR-8492014
+
+</li>
+<li>Login simulasi: pesan simulasi muncul, tidak pindah halaman
+
+</li>
+<li>Admin: ganti 5 tampilan; buka modal Tambah/Edit; verifyPay mengubah badge; filter riwayat
+
+</li>
+<li>Petugas: modal penyerahan/pengembalian terisi subjudul; filter chip + penghitung
+
+</li>
+<li>Pemilik: ganti 3 tampilan; form filter menampilkan pesan simulasi
+
+</li>
+
+</ul>
+</li>
+<li>Uji aksesibilitas
+<ul><li>Kontras &#8805;&nbsp;4,5:1; target sentuh &#8805;&nbsp;44&#215;44; fokus keyboard terlihat; status selalu ada label teks
+
+</li>
+
+</ul>
+</li>
+<li>Uji kepatuhan aturan bisnis
+<ul><li>Tidak ada status 'Confirmed'/'Booked'; status awal 'Menunggu Verifikasi'
+
+</li>
+<li>Tidak ada kalkulator denda; tidak ada rating/ulasan/promo/event/komunitas
+
+</li>
+<li>Riwayat admin tanpa tombol ubah; petugas tanpa harga/keuangan; pemilik tanpa tombol edit operasional
+
+</li>
+
+</ul>
+</li>
+<li>Laporan akhir yang harus ditulis AI
+<ul><li><p>Daftar file; foto yang masih placeholder; tombol tanpa handler (sesuai prototipe); perbedaan terhadap prototipe (harus kosong)
+</li>
+</ul>
+</li>
+<li><span style="color: #b00020;">MASTER PROMPT &#8212;&nbsp;PART 12 &#8212;&nbsp;QA &amp; Kriteria Sama Persis &nbsp;(isi lengkap ada di Note node ini)</span>
+
+</li>
+
+</ul>
+</li>
+
+</ul></body>
+</html>
